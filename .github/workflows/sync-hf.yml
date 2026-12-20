@@ -1,24 +1,11 @@
-name: Sync to Hugging Face Space
-
-on:
-  push:
-    branches: [main]
-
-jobs:
-  sync:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout GitHub repo
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          lfs: true
-
-      - name: Push to Hugging Face Space
+- name: Push to Hugging Face Space
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
-          git config --global credential.helper store
-          echo "https://Abhiirdy:${HF_TOKEN}@huggingface.co" > ~/.git-credentials
-          git remote add hf https://huggingface.co/spaces/Abhiirdy/ai-voice-detection.git || true
+          if [ -z "$HF_TOKEN" ]; then
+            echo "HF_TOKEN secret is empty or missing"
+            exit 1
+          fi
+          git remote add hf "https://Abhiirdy:${HF_TOKEN}@huggingface.co/spaces/Abhiirdy/ai-voice-detection.git" 2>/dev/null || \
+            git remote set-url hf "https://Abhiirdy:${HF_TOKEN}@huggingface.co/spaces/Abhiirdy/ai-voice-detection.git"
           git push hf HEAD:main --force
