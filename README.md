@@ -1,3 +1,12 @@
+---
+title: AI Voice Detection
+emoji: 🎤
+colorFrom: blue
+colorTo: purple
+sdk: gradio
+app_file: app.py
+pinned: false
+---
 Libraries used are ;
 
 os: For file and directory operations.
