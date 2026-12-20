@@ -22,6 +22,10 @@ jobs:
             echo "HF_TOKEN secret is empty or missing"
             exit 1
           fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq git-filter-repo
+          git config --global user.name "GitHub Actions"
+          git config --global user.email "actions@users.noreply.github.com"
+          git filter-repo --path results/features.npy --invert-paths --force
           git remote add hf "https://Abhiirdy:${HF_TOKEN}@huggingface.co/spaces/Abhiirdy/ai-voice-detection.git" 2>/dev/null || \
             git remote set-url hf "https://Abhiirdy:${HF_TOKEN}@huggingface.co/spaces/Abhiirdy/ai-voice-detection.git"
           git push hf HEAD:main --force
