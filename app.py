@@ -2,7 +2,6 @@ import os
 import gradio as gr
 import librosa
 import numpy as np
-import spaces
 import tensorflow as tf
 
 MODEL_CANDIDATES = [
@@ -59,7 +58,7 @@ def extract_features(audio_path: str, expected_shape: tuple) -> np.ndarray:
     return np.expand_dims(spec, axis=0)
 
 
-@spaces.GPU
+
 def predict(audio_path):
     if not audio_path:
         return "Please upload or record an audio clip."
