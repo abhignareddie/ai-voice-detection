@@ -8,6 +8,7 @@ import playsound
 import threading
 
 # Create a Tkinter root window
+base_dir = os.path.dirname(os.path.abspath(__file__))
 root = tk.Tk()
 root.withdraw()  # Hide the root window
 root.attributes("-topmost", True)  # Keep dialogs visible in front
@@ -29,14 +30,14 @@ if response == "yes":
     if not os.path.isfile(file_path):
         print("Invalid file:", file_path)
         print("Please talk")
-        file = "test.wav"
+        file = os.path.join(base_dir, "test.wav")
         record_to_file(file)
     else:
         file = file_path
 
 else:
     print("Please talk")
-    file = "test.wav"
+    file = os.path.join(base_dir, "test.wav")
     record_to_file(file)
 
 # Confirm with the user to play the audio file
@@ -55,7 +56,6 @@ if confirmation == "yes":
     audio_thread.start()            
 
 # Load the trained weights
-base_dir = os.path.dirname(os.path.abspath(__file__))
 model = create_model()
 model.load_weights(os.path.join(base_dir, "results", "model.h5"))
 
