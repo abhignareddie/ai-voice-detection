@@ -12,10 +12,8 @@ except ImportError:
 
 
 def gpu_if_available(func):
-    if HAS_SPACES and os.environ.get("SPACES_ZERO_GPU") == "1":
-        return spaces.GPU(func)
     if HAS_SPACES:
-        return spaces.GPU(func)
+        return spaces.GPU(duration=10)(func)
     return func
 
 
