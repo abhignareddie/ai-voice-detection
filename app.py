@@ -5,7 +5,18 @@ import numpy as np
 import soundfile as sf
 import tensorflow as tf
 
-# Run cleanly on CPU (this 156K-param model runs in milliseconds and avoids ZeroGPU issues)
+try:
+    import spaces
+    HAS_SPACES = True
+except ImportError:
+    HAS_SPACES = False
+
+
+def gpu_if_available(func):
+    if HAS_SPACES:
+        return spaces.GPU(duration=30)(func)
+    return func
+
 MODEL_CANDIDATES = [
     "results/model.h5",
     "model.h5",
@@ -83,6 +94,7 @@ def extract_features(audio_input) -> np.ndarray:
     return mel.astype(np.float32).reshape(1, -1)
 
 
+@gpu_if_available
 def predict(audio_input):
     if audio_input is None:
         return "Please upload or record an audio clip."
