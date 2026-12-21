@@ -10,11 +10,13 @@ jobs:
     steps:
       - name: Checkout GitHub repo
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          lfs: true
 
-      - name: Push to Hugging Face Space
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Upload to Hugging Face Space
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
@@ -22,20 +24,22 @@ jobs:
             echo "HF_TOKEN secret is empty or missing"
             exit 1
           fi
-          sudo apt-get update -qq && sudo apt-get install -y -qq git-filter-repo
-          git config --global user.name "GitHub Actions"
-          git config --global user.email "actions@users.noreply.github.com"
-          git filter-repo --invert-paths --force \
-            --path "voice based gender detection" \
-            --path "logs" \
-            --path "test-samples" \
-            --path "results/features.npy" \
-            --path "results/labels.npy" \
-            --path-glob "*.png" \
-            --path-glob "*.jpeg" \
-            --path-glob "*.pyc" \
-            --path-glob "*.exe" \
-            --path-glob "*.wav"
-          git remote add hf "https://Abhiirdy:${HF_TOKEN}@huggingface.co/spaces/Abhiirdy/ai-voice-detection.git" 2>/dev/null || \
-            git remote set-url hf "https://Abhiirdy:${HF_TOKEN}@huggingface.co/spaces/Abhiirdy/ai-voice-detection.git"
-          git push hf HEAD:main --force
+          pip install --quiet --upgrade huggingface_hub
+          python -c "
+          import os
+          from huggingface_hub import HfApi
+
+          api = HfApi(token=os.environ['HF_TOKEN'])
+          api.upload_folder(
+              repo_id='Abhiirdy/ai-voice-detection',
+              repo_type='space',
+              folder_path='.',
+              allow_patterns=[
+                  'app.py',
+                  'requirements.txt',
+                  'README.md',
+                  'results/model.h5',
+              ],
+              commit_message='Sync from GitHub main',
+          )
+          "
