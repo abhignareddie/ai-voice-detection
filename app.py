@@ -4,6 +4,21 @@ import librosa
 import numpy as np
 import tensorflow as tf
 
+try:
+    import spaces
+    HAS_SPACES = True
+except ImportError:
+    HAS_SPACES = False
+
+
+def gpu_if_available(func):
+    if HAS_SPACES and os.environ.get("SPACES_ZERO_GPU") == "1":
+        return spaces.GPU(func)
+    if HAS_SPACES:
+        return spaces.GPU(func)
+    return func
+
+
 MODEL_CANDIDATES = [
     "model.h5",
     "results/model.h5",
@@ -27,7 +42,6 @@ def extract_features(audio_path: str, expected_shape: tuple) -> np.ndarray:
     if y.size == 0:
         raise ValueError("Audio file is empty.")
 
-    # Common 1D pooled MFCC representation (e.g., 40 or 120 features)
     n_mfcc = 40
     if len(expected_shape) == 2 and expected_shape[-1] and expected_shape[-1] % 3 == 0:
         n_mfcc = max(13, expected_shape[-1] // 3)
@@ -44,7 +58,6 @@ def extract_features(audio_path: str, expected_shape: tuple) -> np.ndarray:
             feat = feat[:target_len]
         return np.expand_dims(feat.astype(np.float32), axis=0)
 
-    # Fallback for 3D/4D CNN/LSTM inputs: resize spectrogram to (H, W)
     target_h = expected_shape[1] or 40
     target_w = expected_shape[2] or 100
     spec = librosa.util.fix_length(mfcc, size=target_w, axis=1)
@@ -58,7 +71,7 @@ def extract_features(audio_path: str, expected_shape: tuple) -> np.ndarray:
     return np.expand_dims(spec, axis=0)
 
 
-
+@gpu_if_available
 def predict(audio_path):
     if not audio_path:
         return "Please upload or record an audio clip."
