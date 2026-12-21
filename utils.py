@@ -2,10 +2,16 @@ import pandas as pd
 import numpy as np
 import os
 import tqdm  #te quiero demasiado
-from keras import Sequential
+from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Dense, LSTM, Dropout
 
 from sklearn.model_selection import train_test_split
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+RESULTS_DIR = os.path.join(BASE_DIR, "results")
+FEATURES_PATH = os.path.join(RESULTS_DIR, "features.npy")
+LABELS_PATH = os.path.join(RESULTS_DIR, "labels.npy")
+CSV_PATH = os.path.join(BASE_DIR, "balanced-all.csv")
 
 label2int = {
     "male": 1,
@@ -18,15 +24,14 @@ def load_data(vector_length=128):
     After the second run, this will load from results/features.npy and results/labels.npy files
     as it is much faster!"""
     # make sure results folder exists
-    if not os.path.isdir("results"):
-        os.mkdir("results")
+    os.makedirs(RESULTS_DIR, exist_ok=True)
     # if features & labels already loaded individually and bundled, load them from there instead
-    if os.path.isfile(r"C:\Users\saira\Desktop\voice base gender detection\results\features.npy") and os.path.isfile(r"C:\Users\Dell\Desktop\voice base gender detection\results\labels.npy"):
-        X = np.load(r"C:\Users\saira\Desktop\voice base gender detection\results\features.npy")
-        y = np.load(r"C:\Users\saira\Desktop\voice base gender detection\results\labels.npy")
+    if os.path.isfile(FEATURES_PATH) and os.path.isfile(LABELS_PATH):
+        X = np.load(FEATURES_PATH)
+        y = np.load(LABELS_PATH)
         return X, y
     # read dataframe
-    df = pd.read_csv(r"C:\Users\saira\Desktop\voice base gender detection\balanced-all.csv")
+    df = pd.read_csv(CSV_PATH)
     # get total samples
     n_samples = len(df)
     # get total male samples
@@ -46,8 +51,8 @@ def load_data(vector_length=128):
         y[i] = label2int[gender]
     # save the audio features and labels into files
     # so we won't load each one of them next run
-    np.save(r"C:\Users\saira\Desktop\voice base gender detection\results\features", X)
-    np.save(r"C:\Users\saira\Desktop\voice base gender detection\results\labels", y)
+    np.save(os.path.join(RESULTS_DIR, "features"), X)
+    np.save(os.path.join(RESULTS_DIR, "labels"), y)
     return X, y
 
 

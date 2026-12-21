@@ -5,7 +5,7 @@ import numpy as np
 from array import array
 from sys import byteorder
 from struct import pack
-from tensorflow.keras.models import *
+from tensorflow.keras.models import load_model
 
 # Constants for audio processing
 THRESHOLD = 500
@@ -19,7 +19,10 @@ def is_silent(snd_data):
 
 def normalize(snd_data):
     MAXIMUM = 16384
-    times = float(MAXIMUM) / max(abs(i) for i in snd_data)
+    max_val = max(abs(i) for i in snd_data) if len(snd_data) > 0 else 0
+    if max_val == 0:
+        return snd_data
+    times = float(MAXIMUM) / max_val
     r = array('h')
     for i in snd_data:
         r.append(int(i * times))
@@ -92,12 +95,6 @@ def extract_feature(file_name, **kwargs):
         tonnetz = np.mean(librosa.feature.tonnetz(y=librosa.effects.harmonic(X), sr=sample_rate).T,axis=0)
         result = np.hstack((result, tonnetz))
     return result
-import pyaudio
-import wave
-
-CHUNK_SIZE = 1024
-FORMAT = pyaudio.paInt16
-RATE = 16000
 RECORD_SECONDS = 5  # Set the duration for recording
 
 def record():
@@ -108,15 +105,20 @@ def record():
 
     print("Recording...")
 
-    frames = []
+    r = array('h')
     for i in range(0, int(RATE / CHUNK_SIZE * RECORD_SECONDS)):
-        data = stream.read(CHUNK_SIZE)
-        frames.append(data)
+        snd_data = array('h', stream.read(CHUNK_SIZE))
+        if byteorder == 'big':
+            snd_data.byteswap()
+        r.extend(snd_data)
 
     print("Recording finished.")
 
+    sample_width = audio.get_sample_size(FORMAT)
     stream.stop_stream()
     stream.close()
     audio.terminate()
 
-    return b''.join(frames)
+    r = normalize(r)
+    r = trim(r)
+    return sample_width, r

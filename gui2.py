@@ -1,7 +1,8 @@
 import tkinter as tk
 from tkinter import filedialog, messagebox
 import os
-from audio_processing import record_to_file, extract_feature, load_model
+from audio_processing import record_to_file, extract_feature
+from utils import create_model
 from PIL import Image, ImageDraw, ImageFont
 import playsound
 import threading
@@ -9,6 +10,7 @@ import threading
 # Create a Tkinter root window
 root = tk.Tk()
 root.withdraw()  # Hide the root window
+root.attributes("-topmost", True)  # Keep dialogs visible in front
 
 # Display a messagebox to choose between selecting a file or speaking
 response = messagebox.askquestion("File Selection", "Do you want to select a WAV file?")
@@ -53,7 +55,9 @@ if confirmation == "yes":
     audio_thread.start()            
 
 # Load the trained weights
-model = load_model(r"C:\Users\saira\Desktop\voice base gender detection\results\model.h5")  # Assuming this loads your model, replace with your actual loading logic
+base_dir = os.path.dirname(os.path.abspath(__file__))
+model = create_model()
+model.load_weights(os.path.join(base_dir, "results", "model.h5"))
 
 # Rest of your code
 # extract features and reshape it
@@ -66,9 +70,9 @@ gender = "male" if male_prob > female_prob else "female"
 
 # Display the result image
 if gender == "male":
-    image_path = r"C:\Users\saira\Desktop\voice base gender detection\male.png"  # Path to the male image file
+    image_path = os.path.join(base_dir, "male.png")  # Path to the male image file
 else:
-    image_path = r"C:\Users\saira\Desktop\voice base gender detection\female.png"  # Path to the female image file
+    image_path = os.path.join(base_dir, "female.png")  # Path to the female image file
 
 result_image = Image.open(image_path)
 
@@ -78,11 +82,10 @@ title_text = "Voice-based Gender Detection Mini Project By Me"
 gender_text = f"Gender: {gender}\nProbabilities: Male: {male_prob*100:.2f}% Female: {female_prob*100:.2f}%"
 font = ImageFont.truetype("arial.ttf", size=20)
 
-title_text_bbox = draw.textbbox((0, 0), title_text, font=font)
-gender_text_bbox = draw.textbbox((0, 0), gender_text, font=font)
-
 title_text_position = (10, 10)
+title_text_bbox = draw.textbbox(title_text_position, title_text, font=font)
 gender_text_position = (10, title_text_bbox[3] + 10)
+gender_text_bbox = draw.textbbox(gender_text_position, gender_text, font=font)
 
 draw.rectangle(title_text_bbox, fill='white')
 draw.rectangle(gender_text_bbox, fill='white')
@@ -94,4 +97,4 @@ draw.text(gender_text_position, gender_text, fill='black', font=font)
 result_image.show()
 
 # Optionally, you can save the result image
-result_image.save("result_image.png")
+result_image.save(os.path.join(base_dir, "result_image.png"))

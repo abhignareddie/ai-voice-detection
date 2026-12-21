@@ -1,9 +1,8 @@
 import os
 
-from keras.src.callbacks import TensorBoard, EarlyStopping
-from tensorflow.keras.callbacks import *
+from tensorflow.keras.callbacks import TensorBoard, EarlyStopping
 
-from utils import load_data, split_data, create_model
+from utils import load_data, split_data, create_model, BASE_DIR, RESULTS_DIR
 
 # load the dataset
 X, y = load_data()
@@ -13,7 +12,7 @@ data = split_data(X, y, test_size=0.1, valid_size=0.1)
 model = create_model()
 
 # use tensorboard to view metrics
-tensorboard = TensorBoard(log_dir="logs")
+tensorboard = TensorBoard(log_dir=os.path.join(BASE_DIR, "logs"))
 # define early stopping to stop training after 5 epochs of not improving
 early_stopping = EarlyStopping(mode="min", patience=5, restore_best_weights=True)
 
@@ -25,7 +24,7 @@ model.fit(data["X_train"], data["y_train"], epochs=epochs, batch_size=batch_size
           callbacks=[tensorboard, early_stopping])
 
 # save the model to a file
-model.save("results/model91.h5")
+model.save(os.path.join(RESULTS_DIR, "model.h5"))
 
 # evaluating the model using the testing set
 print(f"Evaluating the model using {len(data['X_test'])} samples...")
