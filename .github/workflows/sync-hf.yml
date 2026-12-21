@@ -31,7 +31,6 @@ jobs:
             --path "test-samples" \
             --path "results/features.npy" \
             --path "results/labels.npy" \
-            --path "results/model.h5" \
             --path-glob "*.png" \
             --path-glob "*.jpeg" \
             --path-glob "*.pyc" \
