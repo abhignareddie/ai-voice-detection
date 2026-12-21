@@ -2,3 +2,4 @@ tensorflow
 librosa
 numpy
 scipy
+soundfile
